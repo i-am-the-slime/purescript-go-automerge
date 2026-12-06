@@ -2,7 +2,7 @@ module Test.Main where
 
 import Prelude
 
-import Automerge (Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText)
+import Automerge (changeText, Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText)
 import Control.Monad.Error.Class (throwError)
 import Data.Array (length)
 import Data.Either (Either(..))
@@ -29,6 +29,16 @@ main = launchAff_ do
 specs :: Spec Unit
 specs = describe "Automerge" do
   describe "a document" do
+    it "takes a whole new text as one change by one actor" do
+      doc <- draft "Hallo Welt"
+      hash <- succeeds (changeText (ActorName "agent-k1") (Message "kürzer") (Text "Hallo") doc)
+      (hash <#> const true) `shouldEqual` Just true
+      same <- succeeds (changeText (ActorName "agent-k1") (Message "nichts") (Text "Hallo") doc)
+      same `shouldEqual` Nothing
+      text doc `shouldGive` Text "Hallo"
+      history <- succeeds (changes doc)
+      (history <#> _.actor) `shouldEqual` [ Named mark, Named (ActorName "agent-k1") ]
+
     it "holds the text it was created with" do
       doc <- draft "# Hallo"
       text doc `shouldGive` Text "# Hallo"

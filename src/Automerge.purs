@@ -29,6 +29,7 @@ module Automerge
   , splice
   , updateText
   , commit
+  , changeText
   , heads
   , changes
   , textAt
@@ -220,6 +221,14 @@ updateText source document = updateTextImpl failure (Right unit) (un Text source
 -- |
 -- | Reading the history (`heads`, `changes`, `fork`, `diff`, …) or `setActor` commits waiting
 -- | edits without a message, so commit before you look back.
+-- | The text replaced as one change by the actor, with the message: actor, edit and commit in one
+-- | step, so that nothing another goroutine does can come between them. `Nothing` when the text
+-- | was already the same.
+changeText :: ActorName -> Message -> Text -> Document -> Effect (Either AutomergeError (Maybe ChangeHash))
+changeText (ActorName name) (Message message) (Text text) document = changeTextImpl failure (Right Nothing) (Right <<< Just <<< ChangeHash) name message text document
+
+foreign import changeTextImpl :: forall r. (String -> String -> r) -> r -> (String -> r) -> String -> String -> String -> Document -> Effect r
+
 commit :: Message -> Document -> Effect (Either AutomergeError (Maybe ChangeHash))
 commit message document = commitImpl failure (Right Nothing) (Right <<< Just <<< ChangeHash) (un Message message) document
 

@@ -139,6 +139,24 @@ func CommitImpl[R any](failed func(string) func(string) R, nothing R, committed 
 	})
 }
 
+// ChangeTextImpl replaces the text as one change by the actor, all under the document's lock, so
+// that writers on other goroutines can't slip in between setting the actor and committing.
+func ChangeTextImpl[R any](failed func(string) func(string) R, nothing R, committed func(string) R, actor string, message string, text string, document Document) R {
+	return withDocument(failed, document, func(handle *C.Document) (R, *failure) {
+		if _, problem := payload(C.am_set_actor(handle, bytesOf(actor), C.size_t(len(actor)))); problem != nil {
+			return nothing, problem
+		}
+		if _, problem := payload(C.am_update_text(handle, bytesOf(text), C.size_t(len(text)))); problem != nil {
+			return nothing, problem
+		}
+		hash, problem := payload(C.am_commit(handle, bytesOf(message), C.size_t(len(message)), C.int64_t(time.Now().UnixMilli())))
+		if len(hash) == 0 {
+			return nothing, problem
+		}
+		return committed(hex.EncodeToString(hash)), problem
+	})
+}
+
 func HeadsImpl[R any](failed func(string) func(string) R, found func([]string) R, document Document) R {
 	return withDocument(failed, document, func(handle *C.Document) (R, *failure) {
 		raw, problem := payload(C.am_heads(handle))
