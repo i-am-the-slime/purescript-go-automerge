@@ -2,7 +2,7 @@
 //! side of the PureScript binding. Offsets are UTF-8 bytes. Every function catches panics and
 //! reports failures as `AmOut { failed: true, .. }` with "<kind>\t<message>" as the payload.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use automerge::transaction::{CommitOptions, Transactable};
@@ -102,6 +102,27 @@ fn known_heads(doc: &mut AutoCommit, heads: &[ChangeHash]) -> Result<(), Failure
         }
     }
     Ok(())
+}
+
+/// The document as it was at `heads`, with a new random actor. Automerge's own `fork_at` takes a
+/// change twice when two changes depend on it (as after a merge) and then fails on the duplicate
+/// sequence number; here every ancestor is taken once.
+fn fork_at(doc: &mut AutoCommit, heads: &[ChangeHash]) -> Result<AutoCommit, Failure> {
+    let changes = doc.get_changes(&[]);
+    let dependencies: HashMap<ChangeHash, Vec<ChangeHash>> =
+        changes.iter().map(|change| (change.hash(), change.deps().to_vec())).collect();
+    let mut wanted: HashSet<ChangeHash> = HashSet::new();
+    let mut waiting: Vec<ChangeHash> = heads.to_vec();
+    while let Some(hash) = waiting.pop() {
+        if wanted.insert(hash) {
+            waiting.extend(dependencies.get(&hash).into_iter().flatten().cloned());
+        }
+    }
+    let mut fork = AutoCommit::new_with_encoding(TextEncoding::Utf8CodeUnit);
+    fork.set_actor(ActorId::random());
+    let ancestors: Vec<_> = changes.into_iter().filter(|change| wanted.contains(&change.hash())).collect();
+    fork.apply_changes(ancestors).or_else(|error| fail("heads", error))?;
+    Ok(fork)
 }
 
 fn text_at(doc: &AutoCommit, heads: &[ChangeHash]) -> Result<String, Failure> {
@@ -320,7 +341,7 @@ pub unsafe extern "C" fn am_fork(
         let fork = if at_heads {
             let heads = heads_from(heads, heads_len)?;
             known_heads(doc, &heads)?;
-            doc.fork_at(&heads).or_else(|error| fail("heads", error))?
+            fork_at(doc, &heads)?
         } else {
             doc.fork()
         };

@@ -113,6 +113,18 @@ specs = describe "Automerge" do
       merged <- succeeds (heads doc)
       length (un Heads merged) `shouldEqual` 2
 
+    it "fork at a version after a merge, where two changes build on the same one" do
+      doc <- draft "Anfang. Ende."
+      theirs <- succeeds (fork doc)
+      edit agent (Message "Mitte") { at: ByteOffset 8, delete: ByteLength 0, insert: Text "Mitte. " } theirs
+      edit mark (Message "Schluss") { at: ByteOffset 8, delete: ByteLength 5, insert: Text "Schluss." } doc
+      succeeds (merge theirs doc)
+      edit mark (Message "Punkt") { at: ByteOffset 0, delete: ByteLength 0, insert: Text "> " } doc
+      latest <- succeeds (heads doc)
+      edit agent (Message "danach") { at: ByteOffset 0, delete: ByteLength 2, insert: Text "" } doc
+      old <- succeeds (forkAt latest doc)
+      text old `shouldGive` Text "> Anfang. Mitte. Schluss."
+
     it "name changes the document doesn't have" do
       doc <- draft "x"
       textAt (Heads [ ChangeHash unknown ]) doc `shouldFailWith` UnknownChange (ChangeHash unknown)
