@@ -1,0 +1,1333 @@
+{
+  "workspace": {
+    "packages": {
+      "go-automerge": {
+        "path": "./",
+        "core": {
+          "dependencies": [
+            "datetime",
+            "effect",
+            "either",
+            "go-bytes",
+            "integers",
+            "maybe",
+            "newtype",
+            "prelude"
+          ]
+        },
+        "test": {
+          "dependencies": [
+            "aff",
+            "arrays",
+            "exceptions",
+            "identity",
+            "spec",
+            "transformers"
+          ]
+        }
+      }
+    },
+    "package_set": {
+      "address": {
+        "url": "https://raw.githubusercontent.com/rowtype-yoga/purescript-go-package-sets/go-0.1.18-20261201/packages.json"
+      },
+      "compiler": ">=0.15.15 <0.16.0",
+      "content": {
+        "aff": "8.0.0",
+        "aff-retry": "2.0.0",
+        "ansi": "7.0.0",
+        "arraybuffer-types": "3.0.2",
+        "arrays": "7.3.0",
+        "avar": "5.0.1",
+        "bifunctors": "6.1.0",
+        "bubbles": {
+          "git": "https://github.com/i-am-the-slime/purescript-bubbles.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "arrays",
+            "bubbletea",
+            "datetime",
+            "lipgloss",
+            "maybe",
+            "newtype",
+            "prelude",
+            "tuples"
+          ]
+        },
+        "bubbletea": {
+          "git": "https://github.com/i-am-the-slime/purescript-bubbletea.git",
+          "ref": "v0.3.0",
+          "dependencies": [
+            "arrays",
+            "datetime",
+            "effect",
+            "either",
+            "exceptions",
+            "foldable-traversable",
+            "go-io",
+            "integers",
+            "lipgloss",
+            "maybe",
+            "newtype",
+            "prelude",
+            "strings",
+            "transformers",
+            "tuples"
+          ]
+        },
+        "catenable-lists": "7.0.0",
+        "console": "6.1.0",
+        "const": "6.0.0",
+        "contravariant": "6.0.0",
+        "control": "6.0.0",
+        "datetime": "6.1.0",
+        "distributive": "6.0.0",
+        "effect": "4.0.0",
+        "either": "6.1.0",
+        "enums": "6.0.1",
+        "exceptions": "6.1.0",
+        "exists": "6.0.0",
+        "foldable-traversable": "6.0.0",
+        "foreign": "7.0.0",
+        "foreign-object": "4.1.0",
+        "fork": "6.0.0",
+        "free": "7.1.0",
+        "functions": "6.0.0",
+        "functors": "5.0.0",
+        "gen": "4.0.0",
+        "glamour": {
+          "git": "https://github.com/i-am-the-slime/purescript-glamour.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "either",
+            "prelude"
+          ]
+        },
+        "go-bytes": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-bytes",
+          "dependencies": [
+            "newtype",
+            "prelude"
+          ]
+        },
+        "go-crypto": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-crypto",
+          "dependencies": [
+            "effect",
+            "either",
+            "go-bytes",
+            "go-io",
+            "go-os",
+            "newtype",
+            "prelude"
+          ]
+        },
+        "go-csv": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-csv",
+          "dependencies": [
+            "effect",
+            "either",
+            "enums",
+            "go-io",
+            "go-os",
+            "maybe",
+            "newtype",
+            "prelude"
+          ]
+        },
+        "go-exec": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-exec",
+          "dependencies": [
+            "aff",
+            "bifunctors",
+            "effect",
+            "either",
+            "go-io",
+            "go-os",
+            "maybe",
+            "newtype",
+            "prelude",
+            "tuples"
+          ]
+        },
+        "go-http": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-http",
+          "dependencies": [
+            "aff",
+            "effect",
+            "either",
+            "go-bytes",
+            "go-io",
+            "maybe",
+            "newtype",
+            "prelude"
+          ]
+        },
+        "go-io": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-io",
+          "dependencies": [
+            "aff",
+            "arrays",
+            "console",
+            "control",
+            "datetime",
+            "effect",
+            "either",
+            "exceptions",
+            "foldable-traversable",
+            "maybe",
+            "newtype",
+            "parallel",
+            "prelude",
+            "tailrec",
+            "transformers",
+            "tuples"
+          ]
+        },
+        "go-map": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-map",
+          "dependencies": [
+            "effect",
+            "maybe",
+            "prelude",
+            "tuples"
+          ]
+        },
+        "go-os": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-os",
+          "dependencies": [
+            "aff",
+            "datetime",
+            "effect",
+            "either",
+            "exceptions",
+            "go-bytes",
+            "go-io",
+            "maybe",
+            "newtype",
+            "partial",
+            "prelude"
+          ]
+        },
+        "go-spec": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-spec",
+          "dependencies": [
+            "aff",
+            "console",
+            "effect",
+            "either",
+            "go-os",
+            "identity",
+            "newtype",
+            "prelude",
+            "spec"
+          ]
+        },
+        "go-time": {
+          "git": "https://github.com/i-am-the-slime/purescript-go.git",
+          "ref": "v0.6.0",
+          "subdir": "packages/go-time",
+          "dependencies": [
+            "datetime",
+            "effect",
+            "either",
+            "go-io",
+            "maybe",
+            "newtype",
+            "partial",
+            "prelude"
+          ]
+        },
+        "harmonica": {
+          "git": "https://github.com/i-am-the-slime/purescript-harmonica.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "prelude"
+          ]
+        },
+        "heterogeneous": "0.7.0",
+        "huh": {
+          "git": "https://github.com/i-am-the-slime/purescript-huh.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "arrays",
+            "bubbletea",
+            "effect",
+            "exceptions",
+            "go-io",
+            "maybe",
+            "prelude",
+            "tuples"
+          ]
+        },
+        "identity": "6.0.0",
+        "int64": "3.0.0",
+        "integers": "6.0.0",
+        "invariant": "6.0.0",
+        "js-bigints": "2.2.1",
+        "js-date": "8.0.0",
+        "js-promise": "1.0.0",
+        "js-promise-aff": "1.0.0",
+        "lazy": "6.0.0",
+        "lipgloss": {
+          "git": "https://github.com/i-am-the-slime/purescript-lipgloss.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "arrays",
+            "foldable-traversable",
+            "newtype",
+            "prelude",
+            "strings"
+          ]
+        },
+        "lists": "7.0.0",
+        "literals": "1.0.2",
+        "maybe": "6.0.0",
+        "mmorph": "7.0.0",
+        "newtype": "5.0.0",
+        "nonempty": "7.0.0",
+        "now": "6.0.0",
+        "nullable": "6.0.0",
+        "numbers": "9.0.1",
+        "ordered-collections": "3.2.0",
+        "orders": "6.0.0",
+        "parallel": "7.0.0",
+        "partial": "4.0.0",
+        "pipes": "8.0.0",
+        "prelude": "6.0.2",
+        "profunctor": "6.0.1",
+        "random": "6.0.0",
+        "record": "4.0.0",
+        "record-studio": "1.0.4",
+        "refs": "6.0.0",
+        "safe-coerce": "2.0.0",
+        "spec": "8.1.2",
+        "st": "6.2.0",
+        "strings": "6.0.1",
+        "tailrec": "6.1.0",
+        "transformers": "6.1.0",
+        "tuples": "7.0.0",
+        "type-equality": "4.0.1",
+        "typelevel-prelude": "7.0.0",
+        "uncurried-transformers": "1.1.0",
+        "undefined-is-not-a-problem": "1.1.0",
+        "unfoldable": "6.0.0",
+        "unordered-collections": "3.1.0",
+        "unsafe-coerce": "6.0.0",
+        "untagged-union": "1.0.0",
+        "uuid": "9.0.0",
+        "variant": "8.0.0",
+        "yoga-connect": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-connect.git",
+          "ref": "v0.4.0",
+          "subdir": "packages/yoga-connect",
+          "dependencies": [
+            "arrays",
+            "effect",
+            "either",
+            "functions",
+            "int64",
+            "maybe",
+            "newtype",
+            "ordered-collections",
+            "partial",
+            "prelude",
+            "record",
+            "strings",
+            "tuples",
+            "variant",
+            "yoga-protobuf"
+          ]
+        },
+        "yoga-connect-go": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-connect.git",
+          "ref": "v0.4.0",
+          "subdir": "packages/yoga-connect-go",
+          "dependencies": [
+            "arrays",
+            "datetime",
+            "effect",
+            "either",
+            "exceptions",
+            "go-io",
+            "maybe",
+            "newtype",
+            "prelude",
+            "record",
+            "strings",
+            "transformers",
+            "tuples",
+            "type-equality",
+            "variant",
+            "yoga-connect",
+            "yoga-go-http-om",
+            "yoga-protobuf",
+            "yoga-strom-io"
+          ]
+        },
+        "yoga-go-http-om": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-go-http-om.git",
+          "ref": "v0.3.0",
+          "dependencies": [
+            "aff",
+            "arrays",
+            "bifunctors",
+            "datetime",
+            "effect",
+            "either",
+            "exceptions",
+            "foldable-traversable",
+            "foreign",
+            "foreign-object",
+            "go-io",
+            "maybe",
+            "newtype",
+            "prelude",
+            "record",
+            "strings",
+            "transformers",
+            "tuples",
+            "typelevel-prelude",
+            "unsafe-coerce",
+            "variant",
+            "yoga-http-api",
+            "yoga-json",
+            "yoga-om",
+            "yoga-om-layer"
+          ]
+        },
+        "yoga-http-api": "0.3.4",
+        "yoga-json": "5.2.1",
+        "yoga-om": "2.2.1",
+        "yoga-om-layer": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-om-layer.git",
+          "ref": "v2.2.0",
+          "dependencies": [
+            "aff",
+            "aff-retry",
+            "arrays",
+            "control",
+            "effect",
+            "exceptions",
+            "foldable-traversable",
+            "foreign",
+            "maybe",
+            "nullable",
+            "ordered-collections",
+            "parallel",
+            "prelude",
+            "record",
+            "record-studio",
+            "refs",
+            "tailrec",
+            "transformers",
+            "type-equality",
+            "typelevel-prelude",
+            "unsafe-coerce",
+            "variant",
+            "yoga-om"
+          ]
+        },
+        "yoga-options": "0.1.1",
+        "yoga-postgres": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-postgres.git",
+          "ref": "v0.4.0",
+          "dependencies": [
+            "aff",
+            "arrays",
+            "datetime",
+            "effect",
+            "either",
+            "enums",
+            "exceptions",
+            "foldable-traversable",
+            "foreign",
+            "heterogeneous",
+            "integers",
+            "js-bigints",
+            "lists",
+            "maybe",
+            "newtype",
+            "nullable",
+            "numbers",
+            "ordered-collections",
+            "prelude",
+            "record",
+            "strings",
+            "transformers",
+            "typelevel-prelude",
+            "unsafe-coerce",
+            "uuid",
+            "yoga-json",
+            "yoga-sql-types"
+          ]
+        },
+        "yoga-postgres-io": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-postgres.git",
+          "ref": "v0.4.0",
+          "subdir": "io",
+          "dependencies": [
+            "effect",
+            "either",
+            "exceptions",
+            "foreign",
+            "go-io",
+            "heterogeneous",
+            "maybe",
+            "newtype",
+            "nullable",
+            "ordered-collections",
+            "prelude",
+            "transformers",
+            "typelevel-prelude",
+            "yoga-json",
+            "yoga-postgres",
+            "yoga-sql-types"
+          ]
+        },
+        "yoga-postgres-om": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-postgres-om.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "aff",
+            "arrays",
+            "console",
+            "effect",
+            "either",
+            "exceptions",
+            "foldable-traversable",
+            "foreign",
+            "foreign-object",
+            "heterogeneous",
+            "maybe",
+            "nullable",
+            "ordered-collections",
+            "prelude",
+            "record",
+            "transformers",
+            "tuples",
+            "typelevel-prelude",
+            "unsafe-coerce",
+            "yoga-json",
+            "yoga-om",
+            "yoga-om-layer",
+            "yoga-postgres",
+            "yoga-sql-types"
+          ]
+        },
+        "yoga-postgres-omio": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-postgres-om.git",
+          "ref": "v0.2.0",
+          "subdir": "omio",
+          "dependencies": [
+            "either",
+            "foreign",
+            "go-io",
+            "heterogeneous",
+            "maybe",
+            "ordered-collections",
+            "prelude",
+            "transformers",
+            "variant",
+            "yoga-go-http-om",
+            "yoga-json",
+            "yoga-postgres",
+            "yoga-postgres-io",
+            "yoga-sql-types"
+          ]
+        },
+        "yoga-protobuf": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-protobuf.git",
+          "ref": "v0.2.0",
+          "dependencies": [
+            "arrays",
+            "effect",
+            "either",
+            "foldable-traversable",
+            "functions",
+            "int64",
+            "integers",
+            "maybe",
+            "newtype",
+            "ordered-collections",
+            "partial",
+            "prelude"
+          ]
+        },
+        "yoga-sql-types": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-sql-types.git",
+          "ref": "v0.3.0",
+          "dependencies": [
+            "arrays",
+            "bifunctors",
+            "either",
+            "foldable-traversable",
+            "foreign",
+            "foreign-object",
+            "heterogeneous",
+            "identity",
+            "lists",
+            "maybe",
+            "newtype",
+            "nullable",
+            "ordered-collections",
+            "partial",
+            "prelude",
+            "record",
+            "safe-coerce",
+            "transformers",
+            "tuples",
+            "typelevel-prelude",
+            "unsafe-coerce",
+            "yoga-json"
+          ]
+        },
+        "yoga-strom-io": {
+          "git": "https://github.com/rowtype-yoga/purescript-yoga-connect.git",
+          "ref": "v0.4.0",
+          "subdir": "packages/yoga-strom-io",
+          "dependencies": [
+            "arrays",
+            "datetime",
+            "effect",
+            "either",
+            "exceptions",
+            "foldable-traversable",
+            "go-io",
+            "integers",
+            "maybe",
+            "numbers",
+            "prelude",
+            "tailrec",
+            "transformers",
+            "tuples",
+            "variant",
+            "yoga-go-http-om"
+          ]
+        },
+        "yoga-tree": "1.0.0"
+      }
+    },
+    "extra_packages": {}
+  },
+  "packages": {
+    "aff": {
+      "type": "registry",
+      "version": "8.0.0",
+      "integrity": "sha256-9BRIrSdRoYybfiUmBqgKJ66cPqxYHb277bVWQMn/9sg=",
+      "dependencies": [
+        "control",
+        "datetime",
+        "effect",
+        "either",
+        "exceptions",
+        "functions",
+        "newtype",
+        "parallel",
+        "partial",
+        "prelude",
+        "st",
+        "tailrec",
+        "transformers",
+        "unsafe-coerce"
+      ]
+    },
+    "ansi": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-tOUaXJFzPSfBVAqLI8hc+Tz2M1rg16cXqyHaK/3SmFg=",
+      "dependencies": [
+        "foldable-traversable",
+        "lists",
+        "prelude"
+      ]
+    },
+    "arrays": {
+      "type": "registry",
+      "version": "7.3.0",
+      "integrity": "sha256-GD4z7LCi9wzi7FCQqbWhvs8paoUK9NO+HwgXZ+KP8Rk=",
+      "dependencies": [
+        "bifunctors",
+        "control",
+        "foldable-traversable",
+        "functions",
+        "maybe",
+        "nonempty",
+        "partial",
+        "prelude",
+        "safe-coerce",
+        "st",
+        "tailrec",
+        "tuples",
+        "unfoldable",
+        "unsafe-coerce"
+      ]
+    },
+    "avar": {
+      "type": "registry",
+      "version": "5.0.1",
+      "integrity": "sha256-8V4SxF4TIWZ9Ik1P4lPzIRUAZeFBe8w5WA2VcCEKsIk=",
+      "dependencies": [
+        "aff",
+        "effect",
+        "either",
+        "exceptions",
+        "functions",
+        "maybe",
+        "prelude"
+      ]
+    },
+    "bifunctors": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-CvZRb8uI75eKIqiYntR+k05Wk6tKlMS5w8sCA2AFna0=",
+      "dependencies": [
+        "const",
+        "either",
+        "newtype",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "catenable-lists": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-7+i/MHBLIRh604iCNT4ENWRWE/wuHIotER4kpdX9Ve0=",
+      "dependencies": [
+        "control",
+        "foldable-traversable",
+        "lists",
+        "maybe",
+        "prelude",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "const": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-S+m0lQsxnji0z1XRUmkn+3RFuWJ5CXWuIr1u3i8Bfoc=",
+      "dependencies": [
+        "invariant",
+        "newtype",
+        "prelude"
+      ]
+    },
+    "contravariant": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-nuckEWqL80NaPmR/l9AUyrfycNh18XcvlZV9PAamwqc=",
+      "dependencies": [
+        "const",
+        "either",
+        "newtype",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "control": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-0vxyYh5FL+ilxgLo954w1LqCUC0RSIivNNlb9CaNUQg=",
+      "dependencies": [
+        "newtype",
+        "prelude"
+      ]
+    },
+    "datetime": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-tbv6eDXy6QOD7YSknxYSbsDF32OC2JrNbSBpzMs7Doc=",
+      "dependencies": [
+        "bifunctors",
+        "control",
+        "either",
+        "enums",
+        "foldable-traversable",
+        "functions",
+        "gen",
+        "integers",
+        "lists",
+        "maybe",
+        "newtype",
+        "numbers",
+        "ordered-collections",
+        "partial",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "distributive": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-netyJK4B32PDYHD0tF2AenKgo3urzbI770ycM0pArAo=",
+      "dependencies": [
+        "identity",
+        "newtype",
+        "prelude",
+        "tuples",
+        "type-equality"
+      ]
+    },
+    "effect": {
+      "type": "registry",
+      "version": "4.0.0",
+      "integrity": "sha256-DdqU3bncRTjgMVPPRlAuGHVeajSPEcRaRhNuio7if6s=",
+      "dependencies": [
+        "prelude"
+      ]
+    },
+    "either": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-tBHx3PgtH4GZOApZCDkcM7szRTYJinrUrVGWazQCUUg=",
+      "dependencies": [
+        "control",
+        "invariant",
+        "maybe",
+        "prelude"
+      ]
+    },
+    "enums": {
+      "type": "registry",
+      "version": "6.0.1",
+      "integrity": "sha256-sdZOmLX5+5pASGpvVyT0vSD5BBYQjZiayjV5XiPutso=",
+      "dependencies": [
+        "control",
+        "either",
+        "gen",
+        "maybe",
+        "newtype",
+        "nonempty",
+        "partial",
+        "prelude",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "exceptions": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-nRrr+N0wk0TUFOWLR7e1n1oxcXo/X345bQUtoY9lW6A=",
+      "dependencies": [
+        "effect",
+        "either",
+        "maybe",
+        "prelude"
+      ]
+    },
+    "exists": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-vtLbrWNaI+pzx/2fw2AQnCovoLtcosClIhjO26QKkh8=",
+      "dependencies": [
+        "unsafe-coerce"
+      ]
+    },
+    "foldable-traversable": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-NGGWyCio/xjce6fPP7y3wwg7CheqllID6aJudDxbWhA=",
+      "dependencies": [
+        "bifunctors",
+        "const",
+        "control",
+        "either",
+        "functors",
+        "identity",
+        "maybe",
+        "newtype",
+        "orders",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "fork": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-0keBVeZZg1eCZEy/En1CohVW829gQUqKtqBNIRa93/A=",
+      "dependencies": [
+        "aff",
+        "prelude",
+        "transformers"
+      ]
+    },
+    "free": {
+      "type": "registry",
+      "version": "7.1.0",
+      "integrity": "sha256-tUBInfUpRQEw4u94GWcYW7EYdmSdDHSRn88a+C0eltU=",
+      "dependencies": [
+        "catenable-lists",
+        "control",
+        "distributive",
+        "either",
+        "exists",
+        "foldable-traversable",
+        "invariant",
+        "lazy",
+        "maybe",
+        "prelude",
+        "tailrec",
+        "transformers",
+        "tuples",
+        "unsafe-coerce"
+      ]
+    },
+    "functions": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-0jgtOr+SFO4UScKc40oA/9Vdcf2rLn3h3vZlY0KfqVo=",
+      "dependencies": [
+        "prelude"
+      ]
+    },
+    "functors": {
+      "type": "registry",
+      "version": "5.0.0",
+      "integrity": "sha256-W1o/4wcp6S3chodYL8uixlXK2mfr1L+SzM1R+whqUco=",
+      "dependencies": [
+        "bifunctors",
+        "const",
+        "contravariant",
+        "control",
+        "distributive",
+        "either",
+        "invariant",
+        "maybe",
+        "newtype",
+        "prelude",
+        "profunctor",
+        "tuples",
+        "unsafe-coerce"
+      ]
+    },
+    "gen": {
+      "type": "registry",
+      "version": "4.0.0",
+      "integrity": "sha256-kyOateeOtQa07vfTMYeSuCKdelgKE1R65fwKkZ10wsY=",
+      "dependencies": [
+        "either",
+        "foldable-traversable",
+        "identity",
+        "maybe",
+        "newtype",
+        "nonempty",
+        "prelude",
+        "tailrec",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "go-bytes": {
+      "type": "git",
+      "url": "https://github.com/i-am-the-slime/purescript-go.git",
+      "rev": "b587bf79bd8b0d4a1661691afbbf38a4ee1d0500",
+      "subdir": "packages/go-bytes",
+      "dependencies": [
+        "newtype",
+        "prelude"
+      ]
+    },
+    "identity": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-RY/iXPpxpqvKHYfJeFVNI1J06kohB9rbtWYuha8t0LE=",
+      "dependencies": [
+        "control",
+        "invariant",
+        "newtype",
+        "prelude"
+      ]
+    },
+    "integers": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-Y8yozC1uHRLcruobEyv5/bMKzE1BoKJ/olHv6o+bgm8=",
+      "dependencies": [
+        "maybe",
+        "numbers",
+        "prelude"
+      ]
+    },
+    "invariant": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-HyoT1I5qIHRq8RSZji6zZDvqnpVjLw748utrKwZtqsw=",
+      "dependencies": [
+        "control",
+        "prelude"
+      ]
+    },
+    "lazy": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-MHRC+1Pc+AjortBp4b/e1e6KpEpsDwaJBNBB7TOL+1I=",
+      "dependencies": [
+        "control",
+        "foldable-traversable",
+        "invariant",
+        "prelude"
+      ]
+    },
+    "lists": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-/mGd7wLoU+wsTcqii7SSUByxsvwvjnu2PjwAD47yYb4=",
+      "dependencies": [
+        "bifunctors",
+        "control",
+        "foldable-traversable",
+        "lazy",
+        "maybe",
+        "newtype",
+        "nonempty",
+        "partial",
+        "prelude",
+        "tailrec",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "maybe": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-8X6XEgtZ5lqfkEuc1hWOofnL6mwhk8gSJTxwvbR/SbY=",
+      "dependencies": [
+        "control",
+        "invariant",
+        "newtype",
+        "prelude"
+      ]
+    },
+    "mmorph": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-Cfltaq+tfYjuSoSBN/b8cSQZbvZTqIRs6ebQewbIkGs=",
+      "dependencies": [
+        "bifunctors",
+        "either",
+        "free",
+        "functors",
+        "identity",
+        "maybe",
+        "newtype",
+        "prelude",
+        "transformers",
+        "tuples"
+      ]
+    },
+    "newtype": {
+      "type": "registry",
+      "version": "5.0.0",
+      "integrity": "sha256-dt6w0cty4OS+Pjt9fsh3iU6ottqSU83mdAZkaEEvo6c=",
+      "dependencies": [
+        "prelude",
+        "safe-coerce"
+      ]
+    },
+    "nonempty": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-Ctkq8/+KiGqCE53Y/LvibA/coy7ev9HtRZU+GYS7yfQ=",
+      "dependencies": [
+        "control",
+        "foldable-traversable",
+        "maybe",
+        "prelude",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "now": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-mTyG4s8tps3XIf0jjV/lME2/QlwMzrQly2wqfSSUM3o=",
+      "dependencies": [
+        "datetime",
+        "effect",
+        "prelude"
+      ]
+    },
+    "numbers": {
+      "type": "registry",
+      "version": "9.0.1",
+      "integrity": "sha256-ZydYckgwRAnRaFC7pu6fADhzdwX+UqHZrfJyet64zls=",
+      "dependencies": [
+        "functions",
+        "maybe",
+        "prelude"
+      ]
+    },
+    "ordered-collections": {
+      "type": "registry",
+      "version": "3.2.0",
+      "integrity": "sha256-NaEXc2cz/7lJfxPWEja4XlZbGxuRqJwFKQJjsJf51kQ=",
+      "dependencies": [
+        "arrays",
+        "control",
+        "foldable-traversable",
+        "functions",
+        "gen",
+        "lists",
+        "maybe",
+        "newtype",
+        "partial",
+        "prelude",
+        "safe-coerce",
+        "tailrec",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "orders": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-nSMxZK7wxyDULkjZqvMyB71mVo6b0AyLLHosDVbv1XM=",
+      "dependencies": [
+        "newtype",
+        "prelude"
+      ]
+    },
+    "parallel": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-bAGpVhrFz2IyHkA4MR7+tE/19FZ7dzYBdYPgK5svkqw=",
+      "dependencies": [
+        "control",
+        "effect",
+        "either",
+        "foldable-traversable",
+        "functors",
+        "maybe",
+        "newtype",
+        "prelude",
+        "profunctor",
+        "refs",
+        "transformers"
+      ]
+    },
+    "partial": {
+      "type": "registry",
+      "version": "4.0.0",
+      "integrity": "sha256-mdrlJBAgFMh79hNRW39uv7c+BwnnaOrAMmdh7+VhEhs=",
+      "dependencies": []
+    },
+    "pipes": {
+      "type": "registry",
+      "version": "8.0.0",
+      "integrity": "sha256-dtUNpG8BGVr7pu6mQZyAnUAftUHgNS7f0QH3Kw5UTpQ=",
+      "dependencies": [
+        "aff",
+        "control",
+        "effect",
+        "either",
+        "foldable-traversable",
+        "identity",
+        "lists",
+        "maybe",
+        "mmorph",
+        "newtype",
+        "prelude",
+        "tailrec",
+        "transformers",
+        "tuples"
+      ]
+    },
+    "prelude": {
+      "type": "registry",
+      "version": "6.0.2",
+      "integrity": "sha256-IqykrDRquGUD/LRSad7y75hZv3bUsGQ4knc8tdez8Qw=",
+      "dependencies": []
+    },
+    "profunctor": {
+      "type": "registry",
+      "version": "6.0.1",
+      "integrity": "sha256-Ow0mJC+PIIRq/a3mzCWY5vxuTgR/e+Ee68+mWeSRnWY=",
+      "dependencies": [
+        "control",
+        "distributive",
+        "either",
+        "exists",
+        "invariant",
+        "newtype",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "refs": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-KKD5G9dR2SauuDGULUJsxjqDOEi1Jqm+2Sq5U2mY8YU=",
+      "dependencies": [
+        "effect",
+        "prelude"
+      ]
+    },
+    "safe-coerce": {
+      "type": "registry",
+      "version": "2.0.0",
+      "integrity": "sha256-EJrxtKt5xC7TYjBZrSBO/J7Aw3DmtilYjt4olpAXWVc=",
+      "dependencies": [
+        "unsafe-coerce"
+      ]
+    },
+    "spec": {
+      "type": "registry",
+      "version": "8.1.2",
+      "integrity": "sha256-klPPJ6lBQI1CGOAdLJ+ZoGRt8XZippkTKjn53BrSkL0=",
+      "dependencies": [
+        "aff",
+        "ansi",
+        "arrays",
+        "avar",
+        "bifunctors",
+        "control",
+        "datetime",
+        "effect",
+        "either",
+        "exceptions",
+        "foldable-traversable",
+        "fork",
+        "identity",
+        "integers",
+        "lists",
+        "maybe",
+        "newtype",
+        "now",
+        "ordered-collections",
+        "parallel",
+        "pipes",
+        "prelude",
+        "refs",
+        "strings",
+        "tailrec",
+        "transformers",
+        "tuples"
+      ]
+    },
+    "st": {
+      "type": "registry",
+      "version": "6.2.0",
+      "integrity": "sha256-WI4MEkkwUd4pnwZQ3G8VKWgX5t1RSNJludm5e9boaRo=",
+      "dependencies": [
+        "effect",
+        "partial",
+        "prelude",
+        "tailrec",
+        "unsafe-coerce"
+      ]
+    },
+    "strings": {
+      "type": "registry",
+      "version": "6.0.1",
+      "integrity": "sha256-FNto2hoNW5Da6W6crIk77YXMagBvOGHZE1kO7eZ1vLM=",
+      "dependencies": [
+        "arrays",
+        "control",
+        "either",
+        "enums",
+        "foldable-traversable",
+        "gen",
+        "integers",
+        "maybe",
+        "newtype",
+        "nonempty",
+        "partial",
+        "prelude",
+        "tailrec",
+        "tuples",
+        "unfoldable",
+        "unsafe-coerce"
+      ]
+    },
+    "tailrec": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-xrorCfP0xV1wubs27idQCHQqdvSUuqmmL/am7Ji1wVU=",
+      "dependencies": [
+        "bifunctors",
+        "effect",
+        "either",
+        "identity",
+        "maybe",
+        "partial",
+        "prelude",
+        "refs"
+      ]
+    },
+    "transformers": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-QJmgNT/y7ljPHSsXaW4zxF/982BFiQ90KNL1g/NtEOQ=",
+      "dependencies": [
+        "control",
+        "distributive",
+        "effect",
+        "either",
+        "exceptions",
+        "foldable-traversable",
+        "identity",
+        "lazy",
+        "maybe",
+        "newtype",
+        "prelude",
+        "st",
+        "tailrec",
+        "tuples",
+        "unfoldable"
+      ]
+    },
+    "tuples": {
+      "type": "registry",
+      "version": "7.0.0",
+      "integrity": "sha256-BKy7EfK8S1KeTCwyWqyW1wwcpSAQuh3IsczSVgS6fzY=",
+      "dependencies": [
+        "control",
+        "invariant",
+        "prelude"
+      ]
+    },
+    "type-equality": {
+      "type": "registry",
+      "version": "4.0.1",
+      "integrity": "sha256-BBqYOSnAKmayRvR5mtZoCf4SlYs2ipatD/+5nQx73aw=",
+      "dependencies": []
+    },
+    "unfoldable": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-BK/6By1sKp/ztk+9CF3q43SV0QDTLVdsGqFerKHSmbg=",
+      "dependencies": [
+        "foldable-traversable",
+        "maybe",
+        "partial",
+        "prelude",
+        "tuples"
+      ]
+    },
+    "unsafe-coerce": {
+      "type": "registry",
+      "version": "6.0.0",
+      "integrity": "sha256-0L1QsaY20OILjfU5TV72d3U/tSjhmL9hJ32WMp857Lk=",
+      "dependencies": []
+    }
+  }
+}
