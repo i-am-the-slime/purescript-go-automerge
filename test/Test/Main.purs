@@ -5,14 +5,19 @@ import Prelude
 import Automerge (changeText, Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText)
 import Control.Monad.Error.Class (throwError)
 import Data.Array (length)
+import Data.DateTime.Instant as Instant
 import Data.Either (Either(..), either)
 import Data.Identity (Identity(..))
 import Data.Maybe (Maybe(..), isJust)
+import Data.Monoid (power)
 import Data.Newtype (un)
+import Data.Time.Duration (Milliseconds(..))
+import Data.Tuple.Nested ((/\), type (/\))
 import Effect (Effect)
 import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (error)
+import Effect.Now as Now
 import Go.Bytes as Bytes
 import Go.FilePath (FilePath(..))
 import Go.OS (readFileBytes)
@@ -175,6 +180,24 @@ specs = describe "Automerge" do
       diff start now doc `shouldGive`
         [ Deleted { at: ByteOffset 4, text: Text "Nein. ", by: [ Named mark, Named agent ] } ]
 
+    it "stays fast for a big paste and says who pasted it" do
+      doc <- draft "Anfang. Ende."
+      start <- succeeds (heads doc)
+      edit agent (Message "eingefügt") { at: ByteOffset 8, delete: ByteLength 0, insert: Text bigText } doc
+      now <- succeeds (heads doc)
+      changed /\ took <- timed (succeeds (diff start now doc))
+      changed `shouldEqual` [ Inserted { at: ByteOffset 8, text: Text bigText, by: Named agent } ]
+      took `shouldBeUnder` Milliseconds 2000.0
+
+    it "stays fast for a big deletion and says who deleted it" do
+      doc <- draft bigText
+      start <- succeeds (heads doc)
+      edit agent (Message "alles weg") { at: ByteOffset 0, delete: ByteLength (Bytes.sizeInt (Bytes.fromString bigText)), insert: Text "" } doc
+      now <- succeeds (heads doc)
+      changed /\ took <- timed (succeeds (diff start now doc))
+      changed `shouldEqual` [ Deleted { at: ByteOffset 0, text: Text bigText, by: [ Named agent ] } ]
+      took `shouldBeUnder` Milliseconds 2000.0
+
     it "is empty between a version and itself" do
       doc <- draft "x"
       version <- succeeds (heads doc)
@@ -240,6 +263,7 @@ specs = describe "Automerge" do
   mark = ActorName "Mark"
   agent = ActorName "agent-of-note-3"
   unknown = "0000000000000000000000000000000000000000000000000000000000000000"
+  bigText = power "Ein Satz, der sich wiederholt. Grüße! 😀\n" 4000
 
 -- | A document Mark started.
 draft :: String -> Aff Document
@@ -252,6 +276,17 @@ edit author message change doc = do
   succeeds (splice change doc)
   hash <- succeeds (commit message doc)
   unless (isJust hash) (fail "expected the edit to make a change")
+
+-- | An action with how long it took.
+timed :: forall a. Aff a -> Aff (a /\ Milliseconds)
+timed action = do
+  started <- Now.now # liftEffect
+  result <- action
+  finished <- Now.now # liftEffect
+  pure (result /\ Instant.diff finished started)
+
+shouldBeUnder :: Milliseconds -> Milliseconds -> Aff Unit
+shouldBeUnder took limit = unless (took < limit) (fail ("took " <> show took <> ", more than " <> show limit))
 
 succeeds :: forall a. Effect (Either AutomergeError a) -> Aff a
 succeeds action = do

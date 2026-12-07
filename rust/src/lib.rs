@@ -8,7 +8,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use automerge::transaction::{CommitOptions, Transactable};
 use automerge::{
     ActorId, AutoCommit, ChangeHash, Cursor, CursorPosition, LoadOptions, ObjId, ObjType,
-    PatchAction, ReadDoc, TextEncoding, Value, ROOT,
+    PatchAction, ReadDoc, ScalarValueRef, TextEncoding, Value, ValueRef, ROOT,
 };
 use serde::Serialize;
 
@@ -452,28 +452,67 @@ fn splices(doc: &mut AutoCommit, before: &[ChangeHash], after: &[ChangeHash]) ->
     Ok(result)
 }
 
-/// The actor in a cursor's "counter@actor" (or "-counter@actor") form.
-fn element_actor(cursor: &Cursor) -> Option<String> {
-    let shown = cursor.to_string();
-    shown.split_once('@').map(|(_, actor)| actor.to_string())
+/// The text's elements as they were at some heads, in order, each with the byte offset it starts
+/// at. Read once, so looking up the element at an offset doesn't walk the text again each time.
+struct Elements {
+    starts: Vec<usize>,
+    ids: Vec<ObjId>,
+    length: usize,
 }
 
-fn element(doc: &AutoCommit, id: &ObjId, at: usize, heads: &[ChangeHash]) -> Option<String> {
-    doc.get_cursor(id, CursorPosition::Index(at), Some(heads)).ok().map(|cursor| cursor.to_string())
+impl Elements {
+    fn at(doc: &AutoCommit, id: &ObjId, heads: &[ChangeHash]) -> Elements {
+        let mut elements = Elements { starts: vec![], ids: vec![], length: 0 };
+        for item in doc.list_range_at(id, .., heads) {
+            elements.starts.push(elements.length);
+            elements.ids.push(item.id());
+            elements.length += width(&item.value);
+        }
+        elements
+    }
+
+    /// The element covering a byte offset, if the offset is inside the text.
+    fn covering(&self, offset: usize) -> Option<&ObjId> {
+        if offset >= self.length {
+            return None;
+        }
+        let index = self.starts.partition_point(|start| *start <= offset) - 1;
+        self.ids.get(index)
+    }
+}
+
+/// How many UTF-8 bytes an element of a text takes up.
+fn width(value: &ValueRef) -> usize {
+    match value {
+        ValueRef::Scalar(ScalarValueRef::Str(text)) => text.len(),
+        _ => 1,
+    }
+}
+
+/// The actor that made an element.
+fn element_actor(element: &ObjId) -> Option<String> {
+    match element {
+        ObjId::Id(_, actor, _) => Some(actor.to_hex_string()),
+        ObjId::Root => None,
+    }
 }
 
 /// Which actors deleted each element, by element, over the changes between two versions.
-fn deleters(doc: &mut AutoCommit, id: &ObjId, before: &[ChangeHash], after: &[ChangeHash]) -> Result<HashMap<String, Vec<String>>, Failure> {
-    let mut by_element: HashMap<String, Vec<String>> = HashMap::new();
+fn deleters(doc: &mut AutoCommit, id: &ObjId, before: &[ChangeHash], after: &[ChangeHash]) -> Result<HashMap<ObjId, Vec<String>>, Failure> {
+    let mut by_element: HashMap<ObjId, Vec<String>> = HashMap::new();
     let between = fork_at(doc, after)?.get_changes(before);
     for change in between {
         let actor = change.actor_id().to_hex_string();
         let dependencies = change.deps().to_vec();
         let edits = splices(doc, &dependencies, &[change.hash()])?;
+        if edits.iter().all(|edit| edit.deleted.is_empty()) {
+            continue;
+        }
+        let elements = Elements::at(doc, id, &dependencies);
         for edit in edits.iter().filter(|edit| !edit.deleted.is_empty()) {
             for (offset, _) in edit.deleted.char_indices() {
-                if let Some(element) = element(doc, id, edit.before + offset, &dependencies) {
-                    let actors = by_element.entry(element).or_default();
+                if let Some(element) = elements.covering(edit.before + offset) {
+                    let actors = by_element.entry(element.clone()).or_default();
                     if !actors.contains(&actor) {
                         actors.push(actor.clone());
                         actors.sort();
@@ -522,21 +561,20 @@ pub unsafe extern "C" fn am_diff(
         } else {
             HashMap::new()
         };
+        let before_elements = Elements::at(doc, &id, &before);
+        let after_elements = Elements::at(doc, &id, &after);
         let mut result = vec![];
         for edit in edits {
             for (_, text, actors) in runs(&edit.deleted, |offset| {
-                element(doc, &id, edit.before + offset, &before)
-                    .and_then(|element| deleted_by.get(&element).cloned())
+                before_elements
+                    .covering(edit.before + offset)
+                    .and_then(|element| deleted_by.get(element).cloned())
                     .unwrap_or_default()
             }) {
                 result.push(EditOut { inserted: false, at: edit.after, text, actors });
             }
             for (offset, text, actors) in runs(&edit.inserted, |offset| {
-                doc.get_cursor(&id, CursorPosition::Index(edit.after + offset), Some(&after))
-                    .ok()
-                    .and_then(|cursor| element_actor(&cursor))
-                    .into_iter()
-                    .collect()
+                after_elements.covering(edit.after + offset).and_then(element_actor).into_iter().collect()
             }) {
                 result.push(EditOut { inserted: true, at: edit.after + offset, text, actors });
             }
