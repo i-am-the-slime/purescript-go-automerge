@@ -5,7 +5,7 @@ import Prelude
 import Automerge (changeText, Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText)
 import Control.Monad.Error.Class (throwError)
 import Data.Array (length)
-import Data.Either (Either(..))
+import Data.Either (Either(..), either)
 import Data.Identity (Identity(..))
 import Data.Maybe (Maybe(..), isJust)
 import Data.Newtype (un)
@@ -14,6 +14,8 @@ import Effect.Aff (Aff, launchAff_)
 import Effect.Class (liftEffect)
 import Effect.Exception (error)
 import Go.Bytes as Bytes
+import Go.FilePath (FilePath(..))
+import Go.OS (readFileBytes)
 import Test.Exit (exit)
 import Test.Spec (Spec, describe, it)
 import Test.Spec.Assertions (fail, shouldEqual)
@@ -143,6 +145,24 @@ specs = describe "Automerge" do
         , Inserted { at: ByteOffset 8, text: Text "Mitte. ", by: Named agent }
         , Inserted { at: ByteOffset 15, text: Text "Schluss.", by: Named mark }
         ]
+
+    it "works across a merge, where two changes build on the same one" do
+      doc <- draft "Anfang. Ende."
+      theirs <- succeeds (fork doc)
+      edit agent (Message "Mitte") { at: ByteOffset 8, delete: ByteLength 0, insert: Text "Mitte. " } theirs
+      edit mark (Message "Schluss") { at: ByteOffset 8, delete: ByteLength 5, insert: Text "Schluss." } doc
+      succeeds (merge theirs doc)
+      start <- succeeds (heads doc)
+      edit agent (Message "weg") { at: ByteOffset 0, delete: ByteLength 8, insert: Text "" } doc
+      now <- succeeds (heads doc)
+      diff start now doc `shouldGive` [ Deleted { at: ByteOffset 0, text: Text "Anfang. ", by: [ Named agent ] } ]
+
+    it "works on a history with merges and forks where Automerge's own fork_at gives up (MissingOps)" do
+      bytes <- readFileBytes (FilePath "test/fixtures/merged-history.automerge") # liftEffect >>= either (const (throwError (error "fixture missing"))) pure
+      doc <- succeeds (load bytes)
+      now <- succeeds (heads doc)
+      changed <- succeeds (diff (Heads [ ChangeHash "a8f3f47b02af39717f037ed80529fa3184d7d030fa74ed9a16570ec86b4e44d3" ]) now doc)
+      (length changed > 0) `shouldEqual` true
 
     it "names everyone who deleted the same text concurrently" do
       doc <- draft "Ja. Nein. Vielleicht."

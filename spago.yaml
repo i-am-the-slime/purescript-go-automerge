@@ -16,6 +16,7 @@ package:
       - aff
       - arrays
       - exceptions
+      - go-os
       - identity
       - spec
       - transformers

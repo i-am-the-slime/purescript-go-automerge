@@ -465,7 +465,7 @@ fn element(doc: &AutoCommit, id: &ObjId, at: usize, heads: &[ChangeHash]) -> Opt
 /// Which actors deleted each element, by element, over the changes between two versions.
 fn deleters(doc: &mut AutoCommit, id: &ObjId, before: &[ChangeHash], after: &[ChangeHash]) -> Result<HashMap<String, Vec<String>>, Failure> {
     let mut by_element: HashMap<String, Vec<String>> = HashMap::new();
-    let between = doc.fork_at(after).map_err(other)?.get_changes(before);
+    let between = fork_at(doc, after)?.get_changes(before);
     for change in between {
         let actor = change.actor_id().to_hex_string();
         let dependencies = change.deps().to_vec();

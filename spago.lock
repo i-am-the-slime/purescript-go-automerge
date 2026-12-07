@@ -20,6 +20,7 @@
             "aff",
             "arrays",
             "exceptions",
+            "go-os",
             "identity",
             "spec",
             "transformers"
@@ -721,6 +722,15 @@
         "unfoldable"
       ]
     },
+    "console": {
+      "type": "registry",
+      "version": "6.1.0",
+      "integrity": "sha256-3T5PPz1mATZmV0C4GzkCkpLlCa5xG7u8ZNgnLrrrI1Q=",
+      "dependencies": [
+        "effect",
+        "prelude"
+      ]
+    },
     "const": {
       "type": "registry",
       "version": "6.0.0",
@@ -943,6 +953,49 @@
       "subdir": "packages/go-bytes",
       "dependencies": [
         "newtype",
+        "prelude"
+      ]
+    },
+    "go-io": {
+      "type": "git",
+      "url": "https://github.com/i-am-the-slime/purescript-go.git",
+      "rev": "b587bf79bd8b0d4a1661691afbbf38a4ee1d0500",
+      "subdir": "packages/go-io",
+      "dependencies": [
+        "aff",
+        "arrays",
+        "console",
+        "control",
+        "datetime",
+        "effect",
+        "either",
+        "exceptions",
+        "foldable-traversable",
+        "maybe",
+        "newtype",
+        "parallel",
+        "prelude",
+        "tailrec",
+        "transformers",
+        "tuples"
+      ]
+    },
+    "go-os": {
+      "type": "git",
+      "url": "https://github.com/i-am-the-slime/purescript-go.git",
+      "rev": "b587bf79bd8b0d4a1661691afbbf38a4ee1d0500",
+      "subdir": "packages/go-os",
+      "dependencies": [
+        "aff",
+        "datetime",
+        "effect",
+        "either",
+        "exceptions",
+        "go-bytes",
+        "go-io",
+        "maybe",
+        "newtype",
+        "partial",
         "prelude"
       ]
     },
