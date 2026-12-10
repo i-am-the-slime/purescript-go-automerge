@@ -29,6 +29,11 @@ AmOut am_merge(Document *document, Document *other);
 AmOut am_cursor(Document *document, size_t at);
 AmOut am_resolve(Document *document, const unsigned char *cursor, size_t len);
 AmOut am_diff(Document *document, const unsigned char *before, size_t before_len, const unsigned char *after, size_t after_len);
+typedef struct Peer Peer;
+AmOut am_new_peer(Peer **peer);
+void am_free_peer(Peer *peer);
+AmOut am_sync_message(Document *document, Peer *peer);
+AmOut am_receive_sync_message(Document *document, Peer *peer, const unsigned char *data, size_t len);
 */
 import "C"
 
@@ -417,4 +422,43 @@ func bytesOf[T ~string | ~[]byte](data T) *C.uchar {
 		return (*C.uchar)(unsafe.Pointer(&value[0]))
 	}
 	return nil
+}
+
+// Peer is what one side knows of another it syncs a document with. Its calls go through the
+// document's lock, so one peer's state is only touched together with its document.
+type Peer = *peerState
+
+type peerState struct {
+	handle *C.Peer
+}
+
+func NewPeerImpl[R any](failed func(string) func(string) R, made func(Peer) R) R {
+	return guarded(failed, func() R {
+		var handle *C.Peer
+		if _, problem := payload(C.am_new_peer(&handle)); problem != nil {
+			return failed(problem.kind)(problem.message)
+		}
+		peer := &peerState{handle: handle}
+		runtime.AddCleanup(peer, func(handle *C.Peer) { C.am_free_peer(handle) }, handle)
+		return made(peer)
+	})
+}
+
+func SyncMessageImpl[R any](failed func(string) func(string) R, nothing R, message func([]byte) R, peer Peer, document Document) R {
+	return withDocument(failed, document, func(handle *C.Document) (R, *failure) {
+		defer runtime.KeepAlive(peer)
+		data, problem := payload(C.am_sync_message(handle, peer.handle))
+		if len(data) == 0 {
+			return nothing, problem
+		}
+		return message(data), problem
+	})
+}
+
+func ReceiveSyncMessageImpl[R any](failed func(string) func(string) R, done R, peer Peer, data []byte, document Document) R {
+	return withDocument(failed, document, func(handle *C.Document) (R, *failure) {
+		defer runtime.KeepAlive(peer)
+		_, problem := payload(C.am_receive_sync_message(handle, peer.handle, bytesOf(data), C.size_t(len(data))))
+		return done, problem
+	})
 }

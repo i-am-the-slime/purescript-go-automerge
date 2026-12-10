@@ -39,6 +39,11 @@ module Automerge
   , diff
   , cursor
   , resolve
+  , Peer
+  , SyncMessage(..)
+  , newPeer
+  , syncMessage
+  , receiveSyncMessage
   ) where
 
 import Prelude
@@ -178,6 +183,8 @@ data AutomergeError
   | InvalidCursor Cursor
   -- | The text holds half a UTF-16 surrogate pair, which UTF-8 can't store.
   | NotUtf8
+  -- | Bytes that aren't a sync message.
+  | UnreadableSyncMessage String
   | AutomergeFailed String
 
 derive instance Eq AutomergeError
@@ -290,6 +297,7 @@ failure kind message = Left case kind of
   "actor" -> NamelessActor
   "cursor" -> InvalidCursor (Cursor message)
   "utf8" -> NotUtf8
+  "sync" -> UnreadableSyncMessage message
   _ -> AutomergeFailed (kind <> ": " <> message)
   where
   offset problem = Int.fromString message # maybe (AutomergeFailed message) (problem <<< ByteOffset)
@@ -343,3 +351,31 @@ foreign import diffImpl
   -> Effect r
 foreign import cursorImpl :: forall r. (String -> String -> r) -> (String -> r) -> Int -> Document -> Effect r
 foreign import resolveImpl :: forall r. (String -> String -> r) -> (Int -> r) -> String -> Document -> Effect r
+
+-- | What this side knows of another it syncs the document with, a page or another server: which
+-- | changes it has and which are on their way. One per peer, for as long as the connection lasts;
+-- | a peer that comes back gets a new one and the two sides find out again what is missing.
+foreign import data Peer :: Type
+
+newPeer :: Effect (Either AutomergeError Peer)
+newPeer = newPeerImpl failure Right
+
+foreign import newPeerImpl :: forall r. (String -> String -> r) -> (Peer -> r) -> Effect r
+
+-- | One message of Automerge's sync protocol, as bytes.
+newtype SyncMessage = SyncMessage Bytes
+
+derive instance Newtype SyncMessage _
+
+-- | What to send the peer next: the changes it lacks and what this side has. Nothing when the
+-- | peer has everything, or hasn't answered the last message yet.
+syncMessage :: Peer -> Document -> Effect (Either AutomergeError (Maybe SyncMessage))
+syncMessage peer document = syncMessageImpl failure (Right Nothing) (Right <<< Just <<< SyncMessage) peer document
+
+foreign import syncMessageImpl :: forall r. (String -> String -> r) -> r -> (Bytes -> r) -> Peer -> Document -> Effect r
+
+-- | Takes in the peer's message: the changes it sent are in the document afterwards.
+receiveSyncMessage :: Peer -> SyncMessage -> Document -> Effect (Either AutomergeError Unit)
+receiveSyncMessage peer (SyncMessage bytes) document = receiveSyncMessageImpl failure (Right unit) peer bytes document
+
+foreign import receiveSyncMessageImpl :: forall r. (String -> String -> r) -> r -> Peer -> Bytes -> Document -> Effect r

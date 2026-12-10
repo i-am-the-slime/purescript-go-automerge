@@ -582,3 +582,47 @@ pub unsafe extern "C" fn am_diff(
         serde_json::to_vec(&result).map_err(other)
     })
 }
+
+/// What this side knows of one peer it syncs the document with: Automerge's sync state.
+pub struct Peer {
+    state: automerge::sync::State,
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn am_new_peer(peer: *mut *mut Peer) -> AmOut {
+    guarded(|| {
+        *peer = Box::into_raw(Box::new(Peer { state: automerge::sync::State::new() }));
+        Ok(vec![])
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn am_free_peer(peer: *mut Peer) {
+    if !peer.is_null() {
+        drop(Box::from_raw(peer));
+    }
+}
+
+/// The next sync message for the peer; nothing (no bytes) when the peer has everything, or
+/// hasn't answered the last one yet.
+#[no_mangle]
+pub unsafe extern "C" fn am_sync_message(document: *mut Document, peer: *mut Peer) -> AmOut {
+    use automerge::sync::SyncDoc;
+    guarded(|| {
+        let doc = &mut (*document).doc;
+        Ok(doc.sync().generate_sync_message(&mut (*peer).state).map(|message| message.encode()).unwrap_or_default())
+    })
+}
+
+/// Takes in a sync message from the peer: what it has, and the changes it sends.
+#[no_mangle]
+pub unsafe extern "C" fn am_receive_sync_message(document: *mut Document, peer: *mut Peer, data: *const u8, len: usize) -> AmOut {
+    use automerge::sync::SyncDoc;
+    guarded(|| {
+        let message = automerge::sync::Message::decode(bytes(data, len)).or_else(|error| fail("sync", error))?;
+        let doc = &mut (*document).doc;
+        doc.sync().receive_sync_message(&mut (*peer).state, message).map_err(other)?;
+        text_object(doc)?;
+        Ok(vec![])
+    })
+}

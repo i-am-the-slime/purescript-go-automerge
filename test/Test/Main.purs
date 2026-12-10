@@ -2,9 +2,10 @@ module Test.Main where
 
 import Prelude
 
-import Automerge (changeText, Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText)
+import Automerge (changeText, Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText, SyncMessage(..), newPeer, syncMessage, receiveSyncMessage)
 import Control.Monad.Error.Class (throwError)
 import Data.Array (length)
+import Data.Foldable (for_)
 import Data.DateTime.Instant as Instant
 import Data.Either (Either(..), either)
 import Data.Identity (Identity(..))
@@ -135,6 +136,34 @@ specs = describe "Automerge" do
     it "name changes the document doesn't have" do
       doc <- draft "x"
       textAt (Heads [ ChangeHash unknown ]) doc `shouldFailWith` UnknownChange (ChangeHash unknown)
+
+  describe "sync" do
+    it "brings two copies edited at the same time to the same text, message by message" do
+      server <- draft "Anfang. Ende."
+      page <- succeeds (fork server)
+      edit agent (Message "Mitte") { at: ByteOffset 8, delete: ByteLength 0, insert: Text "Mitte. Ümlaut 🗂 " } server
+      edit mark (Message "Schluss") { at: ByteOffset 8, delete: ByteLength 5, insert: Text "Schluss." } page
+      toPage <- succeeds newPeer
+      toServer <- succeeds newPeer
+      exchanged <- syncUntilQuiet { from: server, to: page, peerOfFrom: toPage, peerOfTo: toServer } 0
+      text server `shouldGive` Text "Anfang. Mitte. Ümlaut 🗂 Schluss."
+      text page `shouldGive` Text "Anfang. Mitte. Ümlaut 🗂 Schluss."
+      (exchanged < 10) `shouldEqual` true
+
+    it "has nothing to say once the peer has everything and hasn't answered yet" do
+      server <- draft "Text"
+      peer <- succeeds newPeer
+      first <- succeeds (syncMessage peer server)
+      second <- succeeds (syncMessage peer server)
+      { first: isJust first, second: isJust second } `shouldEqual` { first: true, second: false }
+
+    it "won't take bytes that aren't a sync message" do
+      server <- draft "Text"
+      peer <- succeeds newPeer
+      problem <- fails (receiveSyncMessage peer (SyncMessage (Bytes.fromString "kein Protokoll")) server)
+      case problem of
+        UnreadableSyncMessage _ -> pure unit
+        other -> fail ("expected an unreadable sync message, got " <> show other)
 
   describe "diff" do
     it "says who inserted and who deleted what" do
@@ -276,6 +305,19 @@ edit author message change doc = do
   succeeds (splice change doc)
   hash <- succeeds (commit message doc)
   unless (isJust hash) (fail "expected the edit to make a change")
+
+-- | Both sides send what the other lacks until neither has anything left to say; how many
+-- | messages that took.
+syncUntilQuiet :: _ -> Int -> Aff Int
+syncUntilQuiet sides sent = do
+  outgoing <- succeeds (syncMessage sides.peerOfFrom sides.from)
+  incoming <- succeeds (syncMessage sides.peerOfTo sides.to)
+  case outgoing, incoming of
+    Nothing, Nothing -> pure sent
+    _, _ -> do
+      for_ outgoing \message -> succeeds (receiveSyncMessage sides.peerOfTo message sides.to)
+      for_ incoming \message -> succeeds (receiveSyncMessage sides.peerOfFrom message sides.from)
+      syncUntilQuiet sides (sent + 1)
 
 -- | An action with how long it took.
 timed :: forall a. Aff a -> Aff (a /\ Milliseconds)
