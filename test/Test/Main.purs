@@ -5,6 +5,7 @@ import Prelude
 import Automerge (changeText, Actor(..), ActorName(..), AutomergeError(..), ByteLength(..), ByteOffset(..), ChangeHash(..), Document, Edit(..), Heads(..), Message(..), Text(..), changes, commit, create, cursor, diff, fork, forkAt, heads, load, merge, resolve, save, setActor, splice, text, textAt, updateText, SyncMessage(..), newPeer, syncMessage, receiveSyncMessage)
 import Control.Monad.Error.Class (throwError)
 import Data.Array (length)
+import Data.Array as Array
 import Data.Foldable (for_)
 import Data.DateTime.Instant as Instant
 import Data.Either (Either(..), either)
@@ -226,6 +227,18 @@ specs = describe "Automerge" do
       changed /\ took <- timed (succeeds (diff start now doc))
       changed `shouldEqual` [ Deleted { at: ByteOffset 0, text: Text bigText, by: [ Named agent ] } ]
       took `shouldBeUnder` Milliseconds 2000.0
+
+    it "stays fast over a long history of small edits and deletions, from an early version" do
+      doc <- draft (power "Ein Satz, der bleibt. " 200)
+      start <- succeeds (heads doc)
+      for_ (Array.range 1 400) \round -> edit (if round `mod` 2 == 0 then agent else mark) (Message "klein") { at: ByteOffset (round * 7), delete: ByteLength 3, insert: Text "neu" } doc
+      now <- succeeds (heads doc)
+      changed /\ took <- timed (succeeds (diff start now doc))
+      (length changed > 0) `shouldEqual` true
+      took `shouldBeUnder` Milliseconds 100.0
+      again /\ tookAgain <- timed (succeeds (diff start now doc))
+      again `shouldEqual` changed
+      tookAgain `shouldBeUnder` Milliseconds 5.0
 
     it "is empty between a version and itself" do
       doc <- draft "x"

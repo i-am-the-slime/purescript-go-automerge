@@ -16,6 +16,30 @@ const TEXT_KEY: &str = "text";
 
 pub struct Document {
     doc: AutoCommit,
+    /// What each change of the history is, as far as `am_diff` needs it, read once per change:
+    /// changes never change, and reading them back out of Automerge walks the whole document.
+    history: ChangeIndex,
+    /// The text's elements at the version `am_diff` compared to last, mostly the latest, which
+    /// every note's comparison goes to.
+    latest: Option<(Vec<ChangeHash>, ObjId, Elements)>,
+    /// What `am_diff` answered, by the two versions: a version never changes, so neither does
+    /// the answer. Notes that start from the same version ask the same.
+    diffs: HashMap<(Vec<ChangeHash>, Vec<ChangeHash>), Vec<u8>>,
+}
+
+/// The changes read so far: each one's dependencies and the elements it deleted, and the heads
+/// the document had when they were read, so only what came since is read next time.
+#[derive(Default)]
+struct ChangeIndex {
+    read_at: Vec<ChangeHash>,
+    changes: HashMap<ChangeHash, IndexedChange>,
+}
+
+struct IndexedChange {
+    dependencies: Vec<ChangeHash>,
+    actor: String,
+    /// The object and element of each delete operation.
+    deletes: Vec<(ObjId, ObjId)>,
 }
 
 #[repr(C)]
@@ -160,7 +184,7 @@ pub unsafe extern "C" fn am_free_doc(document: *mut Document) {
 }
 
 fn handing_out(doc: AutoCommit, document: *mut *mut Document) -> Vec<u8> {
-    unsafe { *document = Box::into_raw(Box::new(Document { doc })) };
+    unsafe { *document = Box::into_raw(Box::new(Document { doc, history: ChangeIndex::default(), latest: None, diffs: HashMap::new() })) };
     vec![]
 }
 
@@ -404,12 +428,12 @@ struct Splice {
 
 /// An insertion right before a deletion, or a deletion right before an insertion, is one splice
 /// that replaces text.
-fn splices(doc: &mut AutoCommit, before: &[ChangeHash], after: &[ChangeHash]) -> Result<Vec<Splice>, Failure> {
+fn splices(doc: &mut AutoCommit, text_before: String, before: &[ChangeHash], after: &[ChangeHash]) -> Result<Vec<Splice>, Failure> {
     let id = match doc.get_at(ROOT, TEXT_KEY, after).map_err(other)? {
         Some((Value::Object(ObjType::Text), id)) => id,
         _ => return Ok(vec![]),
     };
-    let mut current = text_at(doc, before)?;
+    let mut current = text_before;
     let mut shift: isize = 0;
     let mut result: Vec<Splice> = vec![];
     for patch in doc.diff(before, after) {
@@ -458,15 +482,19 @@ struct Elements {
     starts: Vec<usize>,
     ids: Vec<ObjId>,
     length: usize,
+    text: String,
 }
 
 impl Elements {
     fn at(doc: &AutoCommit, id: &ObjId, heads: &[ChangeHash]) -> Elements {
-        let mut elements = Elements { starts: vec![], ids: vec![], length: 0 };
+        let mut elements = Elements { starts: vec![], ids: vec![], length: 0, text: String::new() };
         for item in doc.list_range_at(id, .., heads) {
             elements.starts.push(elements.length);
             elements.ids.push(item.id());
             elements.length += width(&item.value);
+            if let ValueRef::Scalar(ScalarValueRef::Str(piece)) = &item.value {
+                elements.text.push_str(piece);
+            }
         }
         elements
     }
@@ -497,31 +525,83 @@ fn element_actor(element: &ObjId) -> Option<String> {
     }
 }
 
-/// Which actors deleted each element, by element, over the changes between two versions.
-fn deleters(doc: &mut AutoCommit, id: &ObjId, before: &[ChangeHash], after: &[ChangeHash]) -> Result<HashMap<ObjId, Vec<String>>, Failure> {
+/// Which actors deleted each element, by element, over the changes between two versions. A
+/// change's delete operations name the element they delete, so each change is read once, when
+/// the index first meets it; working it out from a diff per change walked the whole document
+/// once for every change since `before`.
+fn deleters(history: &ChangeIndex, id: &ObjId, before: &[ChangeHash], after: &[ChangeHash]) -> HashMap<ObjId, Vec<String>> {
     let mut by_element: HashMap<ObjId, Vec<String>> = HashMap::new();
-    let between = fork_at(doc, after)?.get_changes(before);
-    for change in between {
-        let actor = change.actor_id().to_hex_string();
-        let dependencies = change.deps().to_vec();
-        let edits = splices(doc, &dependencies, &[change.hash()])?;
-        if edits.iter().all(|edit| edit.deleted.is_empty()) {
-            continue;
-        }
-        let elements = Elements::at(doc, id, &dependencies);
-        for edit in edits.iter().filter(|edit| !edit.deleted.is_empty()) {
-            for (offset, _) in edit.deleted.char_indices() {
-                if let Some(element) = elements.covering(edit.before + offset) {
-                    let actors = by_element.entry(element.clone()).or_default();
-                    if !actors.contains(&actor) {
-                        actors.push(actor.clone());
-                        actors.sort();
-                    }
-                }
+    for change in history.between(before, after) {
+        for (_, element) in change.deletes.iter().filter(|(object, _)| object == id) {
+            let actors = by_element.entry(element.clone()).or_default();
+            if !actors.contains(&change.actor) {
+                actors.push(change.actor.clone());
+                actors.sort();
             }
         }
     }
-    Ok(by_element)
+    by_element
+}
+
+impl ChangeIndex {
+    /// Reads the changes the document got since the index last looked.
+    fn catch_up(&mut self, doc: &mut AutoCommit) {
+        use automerge::legacy::{ElementId, Key, ObjectId, OpType};
+        let heads = doc.get_heads();
+        if heads == self.read_at {
+            return;
+        }
+        let object = |id: &ObjectId| match id {
+            ObjectId::Id(op) => ObjId::Id(op.0, op.1.clone(), 0),
+            ObjectId::Root => ObjId::Root,
+        };
+        for change in doc.get_changes(&self.read_at) {
+            if self.changes.contains_key(&change.hash()) {
+                continue;
+            }
+            let expanded = change.decode();
+            let deletes = expanded
+                .operations
+                .iter()
+                .filter(|op| matches!(op.action, OpType::Delete))
+                .filter_map(|op| match &op.key {
+                    Key::Seq(ElementId::Id(element)) => Some((object(&op.obj), ObjId::Id(element.0, element.1.clone(), 0))),
+                    _ => None,
+                })
+                .collect();
+            self.changes.insert(
+                change.hash(),
+                IndexedChange { dependencies: change.deps().to_vec(), actor: expanded.actor_id.to_hex_string(), deletes },
+            );
+        }
+        self.read_at = heads;
+    }
+
+    fn knows(&self, heads: &[ChangeHash]) -> Result<(), Failure> {
+        match heads.iter().find(|hash| !self.changes.contains_key(hash)) {
+            Some(unknown) => fail("heads", unknown),
+            None => Ok(()),
+        }
+    }
+
+    /// The changes `after` is made of that `before` isn't: two walks over the change graph,
+    /// without building the document at either version.
+    fn between(&self, before: &[ChangeHash], after: &[ChangeHash]) -> Vec<&IndexedChange> {
+        let known = self.ancestors(before, &HashSet::new());
+        self.ancestors(after, &known).iter().filter_map(|hash| self.changes.get(hash)).collect()
+    }
+
+    /// `heads` and every change they depend on, short of those in `stop`.
+    fn ancestors(&self, heads: &[ChangeHash], stop: &HashSet<ChangeHash>) -> HashSet<ChangeHash> {
+        let mut found: HashSet<ChangeHash> = HashSet::new();
+        let mut waiting: Vec<ChangeHash> = heads.to_vec();
+        while let Some(hash) = waiting.pop() {
+            if !stop.contains(&hash) && found.insert(hash) {
+                waiting.extend(self.changes.get(&hash).into_iter().flat_map(|change| change.dependencies.iter().cloned()));
+            }
+        }
+        found
+    }
 }
 
 /// Splits text into runs of characters that share the same actors.
@@ -546,23 +626,33 @@ pub unsafe extern "C" fn am_diff(
     after_len: usize,
 ) -> AmOut {
     guarded(|| {
-        let doc = &mut (*document).doc;
+        let Document { doc, history, latest, diffs } = &mut *document;
         let before = heads_from(before, before_len)?;
         let after = heads_from(after, after_len)?;
-        known_heads(doc, &before)?;
-        known_heads(doc, &after)?;
-        let edits = splices(doc, &before, &after)?;
+        if let Some(answered) = diffs.get(&(before.clone(), after.clone())) {
+            return Ok(answered.clone());
+        }
+        history.catch_up(doc);
+        history.knows(&before)?;
+        history.knows(&after)?;
         let id = match doc.get_at(ROOT, TEXT_KEY, &after).map_err(other)? {
             Some((Value::Object(ObjType::Text), id)) => id,
             _ => return serde_json::to_vec(&Vec::<EditOut>::new()).map_err(other),
         };
+        // The text before and its elements in one walk, when it is the same text object then.
+        let before_elements = Elements::at(doc, &id, &before);
+        let same_text = before.is_empty() || matches!(doc.get_at(ROOT, TEXT_KEY, &before).map_err(other)?, Some((_, ref then)) if *then == id);
+        let text_before = if same_text { before_elements.text.clone() } else { text_at(doc, &before)? };
+        let edits = splices(doc, text_before, &before, &after)?;
         let deleted_by = if edits.iter().any(|edit| !edit.deleted.is_empty()) {
-            deleters(doc, &id, &before, &after)?
+            deleters(history, &id, &before, &after)
         } else {
             HashMap::new()
         };
-        let before_elements = Elements::at(doc, &id, &before);
-        let after_elements = Elements::at(doc, &id, &after);
+        if !matches!(latest, Some((heads, object, _)) if *heads == after && *object == id) {
+            *latest = Some((after.clone(), id.clone(), Elements::at(doc, &id, &after)));
+        }
+        let after_elements = &latest.as_ref().expect("just read").2;
         let mut result = vec![];
         for edit in edits {
             for (_, text, actors) in runs(&edit.deleted, |offset| {
@@ -579,7 +669,12 @@ pub unsafe extern "C" fn am_diff(
                 result.push(EditOut { inserted: true, at: edit.after + offset, text, actors });
             }
         }
-        serde_json::to_vec(&result).map_err(other)
+        let answer = serde_json::to_vec(&result).map_err(other)?;
+        if diffs.len() >= 256 {
+            diffs.clear();
+        }
+        diffs.insert((before, after), answer.clone());
+        Ok(answer)
     })
 }
 
