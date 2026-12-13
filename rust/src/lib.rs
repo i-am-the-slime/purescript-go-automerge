@@ -25,6 +25,9 @@ pub struct Document {
     /// What `am_diff` answered, by the two versions: a version never changes, so neither does
     /// the answer. Notes that start from the same version ask the same.
     diffs: HashMap<(Vec<ChangeHash>, Vec<ChangeHash>), Vec<u8>>,
+    /// What `am_changes` answered last, and at which heads: reading the changes back out of
+    /// Automerge walks the whole document.
+    changes: Option<(Vec<ChangeHash>, Vec<u8>)>,
 }
 
 /// The changes read so far: each one's dependencies and the elements it deleted, and the heads
@@ -184,7 +187,7 @@ pub unsafe extern "C" fn am_free_doc(document: *mut Document) {
 }
 
 fn handing_out(doc: AutoCommit, document: *mut *mut Document) -> Vec<u8> {
-    unsafe { *document = Box::into_raw(Box::new(Document { doc, history: ChangeIndex::default(), latest: None, diffs: HashMap::new() })) };
+    unsafe { *document = Box::into_raw(Box::new(Document { doc, history: ChangeIndex::default(), latest: None, diffs: HashMap::new(), changes: None })) };
     vec![]
 }
 
@@ -335,9 +338,19 @@ struct ChangeOut {
 #[no_mangle]
 pub unsafe extern "C" fn am_changes(document: *mut Document) -> AmOut {
     guarded(|| {
-        let changes: Vec<ChangeOut> = (*document)
-            .doc
-            .get_changes(&[])
+        let Document { doc, changes: answered, history, .. } = &mut *document;
+        let heads = doc.get_heads();
+        if let Some((at, answer)) = answered {
+            if *at == heads {
+                return Ok(answer.clone());
+            }
+        }
+        let all = doc.get_changes(&[]);
+        // Read once, the changes go into the index `am_diff` works from too.
+        if history.read_at != heads {
+            history.read(&all, heads.clone());
+        }
+        let changes: Vec<ChangeOut> = all
             .into_iter()
             .map(|change| ChangeOut {
                 hash: change.hash().to_string(),
@@ -348,7 +361,9 @@ pub unsafe extern "C" fn am_changes(document: *mut Document) -> AmOut {
                 deps: change.deps().iter().map(|hash| hash.to_string()).collect(),
             })
             .collect();
-        serde_json::to_vec(&changes).map_err(other)
+        let answer = serde_json::to_vec(&changes).map_err(other)?;
+        *answered = Some((heads, answer.clone()));
+        Ok(answer)
     })
 }
 
@@ -546,16 +561,22 @@ fn deleters(history: &ChangeIndex, id: &ObjId, before: &[ChangeHash], after: &[C
 impl ChangeIndex {
     /// Reads the changes the document got since the index last looked.
     fn catch_up(&mut self, doc: &mut AutoCommit) {
-        use automerge::legacy::{ElementId, Key, ObjectId, OpType};
         let heads = doc.get_heads();
         if heads == self.read_at {
             return;
         }
+        let since = doc.get_changes(&self.read_at);
+        self.read(&since, heads);
+    }
+
+    /// Takes in changes read out of the document at `heads`, those it doesn't know yet.
+    fn read(&mut self, changes: &[automerge::Change], heads: Vec<ChangeHash>) {
+        use automerge::legacy::{ElementId, Key, ObjectId, OpType};
         let object = |id: &ObjectId| match id {
             ObjectId::Id(op) => ObjId::Id(op.0, op.1.clone(), 0),
             ObjectId::Root => ObjId::Root,
         };
-        for change in doc.get_changes(&self.read_at) {
+        for change in changes {
             if self.changes.contains_key(&change.hash()) {
                 continue;
             }
@@ -626,7 +647,7 @@ pub unsafe extern "C" fn am_diff(
     after_len: usize,
 ) -> AmOut {
     guarded(|| {
-        let Document { doc, history, latest, diffs } = &mut *document;
+        let Document { doc, history, latest, diffs, .. } = &mut *document;
         let before = heads_from(before, before_len)?;
         let after = heads_from(after, after_len)?;
         if let Some(answered) = diffs.get(&(before.clone(), after.clone())) {
